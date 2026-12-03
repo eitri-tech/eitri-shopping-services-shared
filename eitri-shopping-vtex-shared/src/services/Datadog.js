@@ -46,11 +46,12 @@ const sanitizeError = error => {
 }
 
 const NETWORK_ERROR_PATTERN =
-	/timeOutExceeded|timed? ?out|Unable to resolve host|NSURLErrorDomain|connection abort|Connection reset|connection closed|Host unreachable|Network is unreachable|Failed to connect|CertPathValidatorException|Chain validation failed|not verified|SSLHandshake|SSLException|Network request failed|Network Error/i
+	/timeOutExceeded|timed? ?out|Unable to resolve host|NSURLErrorDomain|connection abort|Connection reset|connection closed|Host unreachable|Network is unreachable|Failed to connect|CertPathValidatorException|Chain validation failed|Hostname .* not verified|SSLHandshake|SSLException|Network request failed|Network Error/i
 
-const isNetworkError = error => {
+const getErrorType = error => {
 	const message = typeof error === 'string' ? error : error?.message
-	return typeof message === 'string' && NETWORK_ERROR_PATTERN.test(message)
+	if (typeof message === 'string' && NETWORK_ERROR_PATTERN.test(message)) return 'NetworkError'
+	return 'Unknown'
 }
 
 let _cachedDeviceAndSession = null
@@ -217,7 +218,7 @@ export const sendLogError = async (error, method, data = {}, _cart) => {
 				method: method || '',
 				email: cart?.clientProfileData?.email,
 				cartId: cart?.orderFormId,
-				isNetworkError: isNetworkError(error),
+				errorType: getErrorType(error),
 				error:
 					typeof error === 'string'
 						? { message: error }
@@ -270,7 +271,7 @@ export const sendOrderNotComplete = async (error, method, data = {}, _cart) => {
 				method: method || '',
 				email: cart?.clientProfileData?.email,
 				cartId: cart?.orderFormId,
-				isNetworkError: isNetworkError(error),
+				errorType: getErrorType(error),
 				error:
 					typeof error === 'string'
 						? { message: error }
