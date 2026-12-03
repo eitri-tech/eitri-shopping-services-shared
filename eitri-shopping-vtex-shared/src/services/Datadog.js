@@ -45,6 +45,14 @@ const sanitizeError = error => {
 
 }
 
+const NETWORK_ERROR_PATTERN =
+	/timeOutExceeded|timed? ?out|Unable to resolve host|NSURLErrorDomain|connection abort|Connection reset|connection closed|Host unreachable|Network is unreachable|Failed to connect|CertPathValidatorException|Chain validation failed|not verified|SSLHandshake|SSLException|Network request failed|Network Error/i
+
+const isNetworkError = error => {
+	const message = typeof error === 'string' ? error : error?.message
+	return typeof message === 'string' && NETWORK_ERROR_PATTERN.test(message)
+}
+
 let _cachedDeviceAndSession = null
 
 const getDeviceAndSession = async () => {
@@ -148,13 +156,16 @@ export const sendLogOrderAccepted = async cart => {
 				platform: device?.platform,
 				state: cart?.shippingData?.address?.state,
 				city: cart?.shippingData?.address?.city,
-				items: cart?.items?.map(item => {
+				items: cart?.items?.map((item, index) => {
+					const logisticInfo = cart?.shippingData?.logisticsInfo?.find(info => info?.itemIndex === index)
 					return {
 						id: item.id,
 						productId: item.productId,
 						name: item.name,
 						price: (item.price / 100).toFixed(2),
-						imageUrl: item.imageUrl
+						imageUrl: item.imageUrl,
+						selectedSla: logisticInfo?.selectedSla,
+						selectedDeliveryChannel: logisticInfo?.selectedDeliveryChannel
 					}
 				}),
 				payments: cart?.paymentData?.payments?.map(payment => {
@@ -206,6 +217,7 @@ export const sendLogError = async (error, method, data = {}, _cart) => {
 				method: method || '',
 				email: cart?.clientProfileData?.email,
 				cartId: cart?.orderFormId,
+				isNetworkError: isNetworkError(error),
 				error:
 					typeof error === 'string'
 						? { message: error }
@@ -258,6 +270,7 @@ export const sendOrderNotComplete = async (error, method, data = {}, _cart) => {
 				method: method || '',
 				email: cart?.clientProfileData?.email,
 				cartId: cart?.orderFormId,
+				isNetworkError: isNetworkError(error),
 				error:
 					typeof error === 'string'
 						? { message: error }
