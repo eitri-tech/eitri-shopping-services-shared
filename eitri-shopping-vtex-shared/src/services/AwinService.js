@@ -22,7 +22,6 @@ export default class AwinService {
 		return Number.isFinite(hours) && hours > 0 ? hours : AwinService.DEFAULT_EXPIRATION_HOURS
 	}
 
-	// grupo de comissão cadastrado pelo anunciante na Awin; sem awin.commissionGroup no remote config vale o grupo padrão da rede
 	static getCommissionGroup() {
 		const group = RemoteConfig.getContent('awin.commissionGroup')
 		return typeof group === 'string' && group.trim() ? group.trim() : AwinService.DEFAULT_COMMISSION_GROUP
@@ -112,7 +111,6 @@ export default class AwinService {
 				merchant: merchantId,
 				amount,
 				ch: click.ch || AwinService.DEFAULT_CHANNEL, // utm_source do link do clique; clique antigo, sem canal gravado, usa o padrão da rede
-				// a Awin mapeia a comissão por grupo no formato GRUPO:valor; a venda inteira vai num único grupo, com o mesmo valor de amount
 				parts: `${AwinService.getCommissionGroup()}:${amount}`,
 				vc: cart?.marketingData?.coupon || '',
 				cr: RemoteConfig.getContent('storePreferences.currencyCode') || 'BRL',
