@@ -69,10 +69,9 @@ export default class Vtex {
 			faststore: remoteConfig?.providerInfo?.faststore
 		}
 
-		await Vtex.buildSession({ ...configSegments, ...utmParams })
-
 		const startParams = await Eitri.getInitializationInfos().catch(() => null)
 		if (String(startParams?.tabIndex) === '0') {
+			await Vtex.buildSession({ ...configSegments, ...utmParams })
 			await Vtex.customer.executeRefreshToken('startup')
 			Eitri.navigation.addOnResumeListener(() => {
 				Vtex.customer.executeRefreshToken('resume')
