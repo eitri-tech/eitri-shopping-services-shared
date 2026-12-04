@@ -31,6 +31,7 @@ const remoteConfigTemplate = {
     enabled: true, // Liga a captura do awc no deeplink resolver e o registro da conversão no pagamento.
     merchantId: "00000", //* Id do advertiser na Awin.
     expirationTime: "6", // Horas que o awc fica ativo e conta na compra, a partir do clique. Ausente ou inválido = 6.
+    commissionGroup: "DEFAULT", // Grupo de comissão enviado no parts da conversão (GRUPO:valor). Ausente = "DEFAULT".
   },
   storePreferences: {
     displayCompanyName: "StoreName", //* Nome da loja para exibição.

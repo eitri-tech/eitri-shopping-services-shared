@@ -10,6 +10,7 @@ export default class AwinService {
 	static STORAGE_AWC_KEY = 'awin_awc'
 	static DEFAULT_EXPIRATION_HOURS = 6
 	static DEFAULT_CHANNEL = 'aw'
+	static DEFAULT_COMMISSION_GROUP = 'DEFAULT'
 
 	static isEnabled() {
 		return RemoteConfig.getContent('awin.enabled') === true
@@ -19,6 +20,12 @@ export default class AwinService {
 	static getExpirationHours() {
 		const hours = Number(RemoteConfig.getContent('awin.expirationTime'))
 		return Number.isFinite(hours) && hours > 0 ? hours : AwinService.DEFAULT_EXPIRATION_HOURS
+	}
+
+	// grupo de comissão cadastrado pelo anunciante na Awin; sem awin.commissionGroup no remote config vale o grupo padrão da rede
+	static getCommissionGroup() {
+		const group = RemoteConfig.getContent('awin.commissionGroup')
+		return typeof group === 'string' && group.trim() ? group.trim() : AwinService.DEFAULT_COMMISSION_GROUP
 	}
 
 	// um clique novo sobrescreve o anterior e reinicia a contagem (último clique vence)
@@ -97,13 +104,16 @@ export default class AwinService {
 			const click = await AwinService.getActiveClick()
 			if (!click) return
 
+			const amount = ((cart?.value || 0) / 100).toFixed(2)
+
 			const params = {
 				tt: 'ss',
 				tv: '2',
 				merchant: merchantId,
-				amount: ((cart?.value || 0) / 100).toFixed(2),
+				amount,
 				ch: click.ch || AwinService.DEFAULT_CHANNEL, // utm_source do link do clique; clique antigo, sem canal gravado, usa o padrão da rede
-				parts: '', // grupo de comissão: sem uso por enquanto
+				// a Awin mapeia a comissão por grupo no formato GRUPO:valor; a venda inteira vai num único grupo, com o mesmo valor de amount
+				parts: `${AwinService.getCommissionGroup()}:${amount}`,
 				vc: cart?.marketingData?.coupon || '',
 				cr: RemoteConfig.getContent('storePreferences.currencyCode') || 'BRL',
 				// orderId aqui é o orderGroup da VTEX (o pedido), não o pacote
