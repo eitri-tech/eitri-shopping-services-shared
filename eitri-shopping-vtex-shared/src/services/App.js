@@ -178,7 +178,10 @@ export default class App {
 			App.deviceFingerprint = fingerprint
 
 			const iframe = document.createElement('iframe')
-			iframe.src = `https://antifraud.koinlatam.com/risk/fingerprint/statics/track.html?org_id=${encodeURIComponent(koinOrgId)}&session_id=${fingerprint}`
+			const baseUrl =
+				RemoteConfig.getContent('appConfigs.checkout.koinFingerprintUrl') ||
+				'https://antifraud.koinlatam.com/risk/fingerprint/statics/track.html'
+			iframe.src = `${baseUrl}?org_id=${encodeURIComponent(koinOrgId)}&session_id=${fingerprint}`
 			iframe.id = '__k_fingerprint_iframe__'
 			iframe.title = 'Koin fingerprint'
 			iframe.allow = 'payment'
