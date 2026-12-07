@@ -22,11 +22,6 @@ export default class AwinService {
 		return Number.isFinite(hours) && hours > 0 ? hours : AwinService.DEFAULT_EXPIRATION_HOURS
 	}
 
-	static getCommissionGroup() {
-		const group = RemoteConfig.getContent('awin.commissionGroup')
-		return typeof group === 'string' && group.trim() ? group.trim() : AwinService.DEFAULT_COMMISSION_GROUP
-	}
-
 	// um clique novo sobrescreve o anterior e reinicia a contagem (último clique vence)
 	// ch é o canal que a Awin espera na conversão: vem do utm_source do link de afiliado, sem ele vale o padrão da rede
 	static async saveClickId(awc, ch) {
@@ -111,7 +106,7 @@ export default class AwinService {
 				merchant: merchantId,
 				amount,
 				ch: click.ch || AwinService.DEFAULT_CHANNEL, // utm_source do link do clique; clique antigo, sem canal gravado, usa o padrão da rede
-				parts: `${AwinService.getCommissionGroup()}:${amount}`,
+				parts: `${RemoteConfig.getContent('awin.commissionGroup') || AwinService.DEFAULT_COMMISSION_GROUP}:${amount}`,
 				vc: cart?.marketingData?.coupon || '',
 				cr: RemoteConfig.getContent('storePreferences.currencyCode') || 'BRL',
 				// orderId aqui é o orderGroup da VTEX (o pedido), não o pacote
