@@ -10,6 +10,7 @@ export default class AwinService {
 	static STORAGE_AWC_KEY = 'awin_awc'
 	static DEFAULT_EXPIRATION_HOURS = 6
 	static DEFAULT_CHANNEL = 'aw'
+	static DEFAULT_COMMISSION_GROUP = 'DEFAULT'
 
 	static isEnabled() {
 		return RemoteConfig.getContent('awin.enabled') === true
@@ -97,13 +98,15 @@ export default class AwinService {
 			const click = await AwinService.getActiveClick()
 			if (!click) return
 
+			const amount = ((cart?.value || 0) / 100).toFixed(2)
+
 			const params = {
 				tt: 'ss',
 				tv: '2',
 				merchant: merchantId,
-				amount: ((cart?.value || 0) / 100).toFixed(2),
+				amount,
 				ch: click.ch || AwinService.DEFAULT_CHANNEL, // utm_source do link do clique; clique antigo, sem canal gravado, usa o padrão da rede
-				parts: '', // grupo de comissão: sem uso por enquanto
+				parts: `${RemoteConfig.getContent('awin.commissionGroup') || AwinService.DEFAULT_COMMISSION_GROUP}:${amount}`,
 				vc: cart?.marketingData?.coupon || '',
 				cr: RemoteConfig.getContent('storePreferences.currencyCode') || 'BRL',
 				// orderId aqui é o orderGroup da VTEX (o pedido), não o pacote
