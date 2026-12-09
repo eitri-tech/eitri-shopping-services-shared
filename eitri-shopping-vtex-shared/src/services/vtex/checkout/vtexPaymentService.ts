@@ -1,6 +1,7 @@
 import Logger from '../../Logger'
 import VtexCaller from '../_helpers/_vtexCaller'
 import extractCookies from '../_helpers/extractCookies'
+import toError from '../_helpers/toError'
 import Eitri from 'eitri-bifrost'
 import App from '../../App'
 import Vtex from '../../Vtex'
@@ -176,6 +177,7 @@ export default class VtexPaymentService {
 			return dataReturn
 		} catch (e: any) {
 			console.log('Erro no startPayment', e)
+			e = toError(e)
 			e.step = 'startTransaction'
 			e.stepContext = {
 				orderFormId: cart?.orderFormId ?? null,
@@ -276,6 +278,7 @@ export default class VtexPaymentService {
 			console.log('====> Método de pagamento definido para o transactionId', startTransactionReturn.id)
 		} catch (e: any) {
 			console.log('erro no setPaymentMethod', e)
+			e = toError(e)
 			e.step = 'setPaymentMethod'
 			e.stepContext = {
 				orderFormId: cart?.orderFormId ?? null,
@@ -332,6 +335,7 @@ export default class VtexPaymentService {
 				}
 			} else {
 				console.log('erro no processPayment', e)
+				e = toError(e)
 				e.step = 'processPayment'
 				e.stepContext = {
 					orderFormId: (VtexCartService._CACHED_CART as any)?.orderFormId ?? null,
