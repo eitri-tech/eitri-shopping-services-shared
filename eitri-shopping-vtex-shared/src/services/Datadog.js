@@ -46,17 +46,11 @@ const sanitizeError = error => {
 }
 
 const NETWORK_ERROR_PATTERN =
-	/timeOutExceeded|timed? ?out|Unable to resolve host|NSURLErrorDomain|connection abort|Connection reset|connection closed|Host unreachable|Network is unreachable|Failed to connect|CertPathValidatorException|Chain validation failed|Hostname .* not verified|SSLHandshake|SSLException|Network request failed|Network Error|stream was reset|Broken pipe/i
+	/timeOutExceeded|timed? ?out|Unable to resolve host|NSURLErrorDomain|connection abort|Connection reset|connection closed|Host unreachable|Network is unreachable|Failed to connect|CertPathValidatorException|Chain validation failed|Hostname .* not verified|SSLHandshake|SSLException|Network request failed|Network Error/i
 
 const getErrorType = error => {
 	const message = typeof error === 'string' ? error : error?.message
 	if (typeof message === 'string' && NETWORK_ERROR_PATTERN.test(message)) return 'NetworkError'
-	const status = Number(error?.response?.status)
-	if (status === 429 || status === 502 || status === 503 || status === 504) return 'NetworkError'
-	if (status === 500) {
-		const body = error?.response?.data
-		if (/timed? ?out/i.test(typeof body === 'string' ? body : JSON.stringify(body))) return 'NetworkError'
-	}
 	return 'Unknown'
 }
 
