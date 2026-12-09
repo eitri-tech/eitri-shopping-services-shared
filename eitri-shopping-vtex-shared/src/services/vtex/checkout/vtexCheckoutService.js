@@ -9,6 +9,7 @@ import vtexCustomerService from '../customer/vtexCustomerService'
 import VtexPaymentService from './vtexPaymentService'
 import StorageService from '../../StorageService'
 import extractCookies from '../_helpers/extractCookies'
+import toError from '../_helpers/toError'
 import { sendLogError, sendLogOrderAccepted, sendOrderNotComplete } from '@/services/Datadog'
 import { NOT_COMPLETE_ERRORS } from './notCompleteErrors'
 import withRetry from '@/services/vtex/_helpers/withRetry'
@@ -193,6 +194,7 @@ export default class VtexCheckoutService {
 			}
 		} catch (e) {
 			console.log('erro no startPayment', e)
+			e = toError(e)
 			e.step = 'startTransaction'
 			e.stepContext = { orderFormId: orderFormId ?? null, value: payload?.value, referenceValue: payload?.referenceValue }
 			throw e
@@ -231,6 +233,7 @@ export default class VtexCheckoutService {
 		} catch (e) {
 			//TODO: se der erro aqui, será necessário matar e recriar o carrinho
 			console.log('erro no setPaymentMethod', e)
+			e = toError(e)
 			e.step = 'setPaymentMethod'
 			e.stepContext = { orderFormId: VtexCartService?._CACHED_CART?.orderFormId, transactionId: transactionId ?? null, paymentSystemCount: payload?.length }
 			throw e
@@ -255,12 +258,13 @@ export default class VtexCheckoutService {
 			return { orderId: orderGroup, transactionId, status: 'completed' }
 		} catch (e) {
 			console.timeEnd('processPayment')
-			if (!e.response.data) {
+			e = toError(e)
+			if (e.response && !e.response.data) {
 				console.log('erro no processPayment no content', e.response)
 				throw Error(e)
 			}
 
-			if (e.response.status === 428) {
+			if (e.response?.status === 428) {
 				console.log('=====> Pagamento processado com sucesso status 428', orderGroup, e.response.data)
 				return {
 					orderId: orderGroup,
