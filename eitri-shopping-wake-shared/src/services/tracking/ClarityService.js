@@ -5,7 +5,7 @@ export default class ClarityService {
 		if (!projectId) {
 			return
 		}
-		Eitri.clarity
+		Eitri.tracking.clarity
 			.init(projectId)
 			.then(() => {
 				console.log('Clarity initialized')
