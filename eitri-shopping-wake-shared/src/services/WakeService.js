@@ -98,16 +98,11 @@ export default class WakeService {
 
 		await WakeService.persistDeviceAndSession()
 
-		try {
-			console.log('[SHARED] ********* Verificando Clarity *******')
-			const environment = await Eitri.environment.getName()
-			if (remoteConfig.appConfigs?.clarityId && environment === 'prod') {
-				ClarityService.init(remoteConfig.appConfigs.clarityId)
-			} else {
-				console.log('[SHARED] ********* Clarity Id não encontrado ou não é prod *******')
-			}
-		} catch (error) {
-			console.log('[SHARED] Error clarity ', remoteConfig.clarityId, error)
+		console.log('[SHARED] ********* Verificando Clarity *******')
+		if (remoteConfig.appConfigs?.clarityId) {
+			ClarityService.init(remoteConfig.appConfigs.clarityId)
+		} else {
+			console.log('[SHARED] ********* Clarity Id não encontrado *******')
 		}
 
 		try {
