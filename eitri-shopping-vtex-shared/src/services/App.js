@@ -86,14 +86,10 @@ export default class App {
 	}
 
 	static startClarity(clarityId) {
-		try {
-			if (clarityId) {
-				Promise.resolve(Eitri.tracking.clarity.init(clarityId)).catch(error => {
-					console.error('[SHARED] Error ao inicializar Clarity', error)
-				})
-			}
-		} catch (error) {
-			console.error('[SHARED] Error ao inicializar Clarity', error)
+		if (clarityId) {
+			Eitri.tracking.clarity.init(clarityId).catch(error => {
+				console.error('[SHARED] Error ao inicializar Clarity', error)
+			})
 		}
 	}
 

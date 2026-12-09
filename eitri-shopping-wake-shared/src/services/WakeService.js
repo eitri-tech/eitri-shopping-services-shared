@@ -98,15 +98,11 @@ export default class WakeService {
 
 		await WakeService.persistDeviceAndSession()
 
-		try {
-			console.log('[SHARED] ********* Verificando Clarity *******')
-			if (remoteConfig.appConfigs?.clarityId) {
-				ClarityService.init(remoteConfig.appConfigs.clarityId)
-			} else {
-				console.log('[SHARED] ********* Clarity Id não encontrado *******')
-			}
-		} catch (error) {
-			console.log('[SHARED] Error clarity ', remoteConfig.appConfigs?.clarityId, error)
+		console.log('[SHARED] ********* Verificando Clarity *******')
+		if (remoteConfig.appConfigs?.clarityId) {
+			ClarityService.init(remoteConfig.appConfigs.clarityId)
+		} else {
+			console.log('[SHARED] ********* Clarity Id não encontrado *******')
 		}
 
 		try {
