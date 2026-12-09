@@ -150,13 +150,12 @@ Log removido: o payload original enviava o e-mail do usuário ao Datadog (`{ sku
 | ERROR | `loadPaymentData` | `env`, `orderFormId` | Falha ao carregar dados de pagamento Google Pay |
 | ERROR | `googlePay.isAvailable` | — | Falha ao verificar disponibilidade do Google Pay |
 
-### App (`App.js`) — 5 logs
+### App (`App.js`) — 4 logs
 
 | Evento | Método | Dados de contexto | Descrição |
 |--------|--------|-------------------|-----------|
 | ERROR | `tryAutoConfigure` | — | Falha ao configurar VTEX na inicialização |
 | ERROR | `tryAutoConfigure.appConfig` | — | Falha ao montar configuração do app |
-| ERROR | `startClarity` | `clarityId` | Falha ao inicializar Microsoft Clarity |
 | ERROR | `persistDeviceAndSession` | — | Falha ao persistir device/session ID |
 | ERROR | `clearSale` | `appKey` | Falha ao inicializar ClearSale (antifraude) |
 
