@@ -125,12 +125,19 @@ export default class App {
 		}
 	}
 
-	static clearSale(appKey) {
+	static async clearSale(appKey) {
 		try {
 			if (!appKey) return
 
 			const slug = window.__eitriAppConf?.slug || ''
 			if (!slug.includes('checkout')) {
+				return
+			}
+
+			const nativeSessionId = await App.clearSaleNative()
+			if (nativeSessionId) {
+				App.deviceFingerprint = nativeSessionId
+				console.log('[SHARED] ClearSale inicializado via SDK nativo com sessionId', nativeSessionId)
 				return
 			}
 
@@ -157,6 +164,31 @@ export default class App {
 		} catch (error) {
 			console.error('[SHARED] Error ao inicializar ClearSale', error)
 			sendLogError(error, 'clearSale', { appKey: appKey ?? null })
+		}
+	}
+
+	static async clearSaleNative() {
+		let sessionId = null
+		try {
+			const modules = await Eitri.modules()
+			const generateSessionId = modules?.clearSale?.generateSessionId
+			const collectDeviceInformation = modules?.clearSale?.collectDeviceInformation
+			if (typeof generateSessionId !== 'function' || typeof collectDeviceInformation !== 'function') {
+				return null
+			}
+
+			const generated = await generateSessionId()
+			sessionId = generated?.sessionId
+			if (!sessionId) return null
+
+			const collected = await collectDeviceInformation({ sessionId })
+			return collected?.sessionId || sessionId
+		} catch (error) {
+			if (sessionId && String(error).includes('eitri.clearSale.sessionIdAlreadyUsed')) {
+				return sessionId
+			}
+			console.warn('[SHARED] ClearSale SDK nativo indisponível, usando fallback web', error)
+			return null
 		}
 	}
 
