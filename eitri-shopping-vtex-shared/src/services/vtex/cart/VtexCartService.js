@@ -584,6 +584,25 @@ export default class VtexCartService {
 		return response.data
 	}
 
+	static async getInstallments(paymentSystem) {
+		let orderFormId
+		try {
+			orderFormId = await VtexCartService.getStoredOrderFormId()
+			if (!orderFormId) {
+				throw new Error('OrderFormId não encontrado')
+			}
+
+			const response = await VtexCaller.get(
+				`api/checkout/pub/orderForm/${orderFormId}/installments?paymentSystem=${paymentSystem}`
+			)
+			return response.data
+		} catch (e) {
+			console.error('Erro ao obter parcelas do carrinho', e)
+			sendLogError(e, 'getInstallments', { paymentSystem: paymentSystem ?? null, orderFormId: orderFormId ?? null })
+			throw e
+		}
+	}
+
 	static async updateItem(orderFormId, payload) {
 		const updateCart = await VtexCaller.post(`api/checkout/pub/orderForm/${orderFormId}/items/update`, payload)
 
