@@ -74,13 +74,29 @@ export default function VtexMethods() {
 						gap={12}
 						direction='column'
 						overflow='scroll'>
-						{typeof msgDebug === 'object' ? (
+						{Array.isArray(msgDebug) ? (
 							<View
 								gap={12}
 								direction='column'
 								overflow='scroll'>
-								{Object.keys(msgDebug).map((item, index) => (
-									<Text key={item}
+								{msgDebug.map((item, index) => (
+									<Text
+										key={index}
+										display='flex'
+										borderWidth='hairline'
+										borderColor='primary-700'>
+										{JSON.stringify(item)}
+									</Text>
+								))}
+							</View>
+						) : typeof msgDebug === 'object' ? (
+							<View
+								gap={12}
+								direction='column'
+								overflow='scroll'>
+								{Object.keys(msgDebug).map(item => (
+									<Text
+										key={item}
 										display='flex'
 										borderWidth='hairline'
 										borderColor='primary-700'>
@@ -89,30 +105,12 @@ export default function VtexMethods() {
 								))}
 							</View>
 						) : (
-							<>
-								{typeof msgDebug === 'array' ? (
-									<View
-										gap={12}
-										direction='column'
-                      overflow='scroll'>
-										{msgDebug.map((item, index) => (
-                      <Text key={JSON.stringify(item)}
-												display='flex'
-												borderWidth='hairline'
-												borderColor='primary-700'>
-												{JSON.stringify(item)}
-											</Text>
-										))}
-									</View>
-								) : (
-									<Text
-										display='flex'
-										borderWidth='hairline'
-										borderColor='primary-700'>
-										{msgDebug}
-									</Text>
-								)}
-							</>
+							<Text
+								display='flex'
+								borderWidth='hairline'
+								borderColor='primary-700'>
+								{String(msgDebug)}
+							</Text>
 						)}
 					</View>
 					<Touchable

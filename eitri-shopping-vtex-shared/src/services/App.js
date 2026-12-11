@@ -171,21 +171,51 @@ export default class App {
 
 			console.log('[SHARED] Koin orgId', koinOrgId)
 
-			const fingerprint = crypto.randomUUID().replace(/-/g, '')
-			App.deviceFingerprint = fingerprint
+			if (document.getElementById('deviceId_fp')) return
 
-			const iframe = document.createElement('iframe')
-			const baseUrl =
-				RemoteConfig.getContent('appConfigs.checkout.koinFingerprintUrl') ||
-				'https://antifraud.koinlatam.com/risk/fingerprint/statics/track.html'
-			iframe.src = `${baseUrl}?org_id=${encodeURIComponent(koinOrgId)}&session_id=${fingerprint}`
-			iframe.id = '__k_fingerprint_iframe__'
-			iframe.title = 'Koin fingerprint'
-			iframe.allow = 'payment'
-			iframe.style.cssText = 'position:absolute;width:0;height:0;border:0;'
-			document.body.appendChild(iframe)
+			const script = document.createElement('script')
+			script.type = 'text/javascript'
+			script.id = 'deviceId_fp'
+			script.async = true
+			script.src =
+				RemoteConfig.getContent('appConfigs.checkout.koinFingerprintScriptUrl') ||
+				'https://antifraud.koinlatam.com/risk/fingerprint/statics/track-min.js'
+			script.setAttribute('org_id', koinOrgId)
 
-			console.log('[SHARED] Koin fingerprint inicializado', fingerprint)
+			script.onerror = () => {
+				console.error('[SHARED] Error ao carregar script do Koin fingerprint')
+				sendLogError(new Error('Koin fingerprint script failed to load'), 'koinFingerprint', {
+					appKey: koinOrgId,
+					src: script.src
+				})
+			}
+
+			script.onload = () => {
+				try {
+					if (typeof window.getSessionID !== 'function') {
+						throw new Error('Koin getSessionID is not available')
+					}
+
+					const confirmationTimeout = setTimeout(() => {
+						console.error('[SHARED] Koin fingerprint não confirmado')
+						sendLogError(new Error('Koin fingerprint not confirmed'), 'koinFingerprint', {
+							appKey: koinOrgId
+						})
+					}, 15000)
+
+					window.getSessionID(sessionId => {
+						clearTimeout(confirmationTimeout)
+						if (!sessionId || typeof sessionId !== 'string') return
+						App.deviceFingerprint = sessionId
+						console.log('[SHARED] Koin fingerprint inicializado', sessionId)
+					})
+				} catch (error) {
+					console.error('[SHARED] Error ao obter sessionId do Koin', error)
+					sendLogError(error, 'koinFingerprint', { appKey: koinOrgId })
+				}
+			}
+
+			document.body.appendChild(script)
 		} catch (error) {
 			console.error('[SHARED] Error ao inicializar Koin fingerprint', error)
 			sendLogError(error, 'koinFingerprint', { appKey: koinOrgId ?? null })
