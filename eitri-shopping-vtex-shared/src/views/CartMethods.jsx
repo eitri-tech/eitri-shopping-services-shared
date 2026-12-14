@@ -79,8 +79,20 @@ export default function CartMethods() {
 		}
 	}
 
+	const getInstallments = async () => {
+		try {
+			const installments = await Vtex.cart.getInstallments(2)
+			console.log('installments result', installments)
+		} catch (e) {
+			console.error('getInstallments: Error', e)
+		}
+	}
 
 	const METHODS = [
+		{
+			label: 'Get Installments',
+			onPress: getInstallments
+		},
 		{
 			label: 'Limpar carrinho',
 			onPress: clearCart
