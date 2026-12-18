@@ -526,7 +526,7 @@ export class AuthService {
 
 		await Eitri.webFlow.start({
 			startUrl: `${end_session_endpoint}?id_token_hint=${idToken}&post_logout_redirect_uri=${logoutRedirectUri}`,
-			stopPattern: 'eitri-logout-done|callback',
+			stopPattern: 'eitri-logout-done',
 			allowedDomains: [
 				'shopify.com',
 				'www.shopify.com',
