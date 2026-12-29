@@ -134,6 +134,14 @@ export default class App {
 				return
 			}
 
+			const disableNativeSdk = RemoteConfig.getContent('clearSaleDisableNativeSdk') === true
+			const nativeSessionId = disableNativeSdk ? null : await App.clearSaleNative()
+			if (nativeSessionId) {
+				App.deviceFingerprint = nativeSessionId
+				console.log('[SHARED] ClearSale inicializado via SDK nativo com sessionId', nativeSessionId)
+				return
+			}
+
 			console.log('[SHARED] ClearSale appKey', appKey)
 
 			const sessionId = String(1e7 + Math.floor(99999999 * Math.random()))
