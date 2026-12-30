@@ -3,9 +3,18 @@ import Vtex from './Vtex'
 import EventBus from '@/services/EventBus'
 import RemoteConfig from './RemoteConfig'
 import StorageService from './StorageService'
-import { sendLogError } from '@/services/Datadog'
+import { sendLogError, getNativeAppStateId } from '@/services/Datadog'
 
 let loaded = false
+
+const generateUUID = () => {
+	if (typeof crypto.randomUUID === 'function') return crypto.randomUUID()
+	const bytes = crypto.getRandomValues(new Uint8Array(16))
+	bytes[6] = (bytes[6] & 0x0f) | 0x40
+	bytes[8] = (bytes[8] & 0x3f) | 0x80
+	const hex = Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('')
+	return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`
+}
 
 export default class App {
 	static configs = {
@@ -109,16 +118,14 @@ export default class App {
 			const startParams = await Eitri.getInitializationInfos().catch(() => null)
 			if (String(startParams?.tabIndex) !== '0') return
 
-			let deviceId = await StorageService.getStorageItem('device_id')
-			if (!deviceId) {
-				deviceId = crypto.randomUUID()
-				await StorageService.setStorageItem('device_id', deviceId)
+			if (!(await getNativeAppStateId('getInstallationId'))) {
+				const deviceId = await StorageService.getStorageItem('device_id')
+				if (!deviceId) await StorageService.setStorageItem('device_id', generateUUID())
 			}
 
-			const sessionId = crypto.randomUUID()
-			await StorageService.setStorageItem('session_id', sessionId)
-
-			console.log('[SHARED] Device/Session persisted', { deviceId, sessionId })
+			if (!(await getNativeAppStateId('getSessionId'))) {
+				await StorageService.setStorageItem('session_id', generateUUID())
+			}
 		} catch (error) {
 			console.error('[SHARED] Error persisting device/session info', error)
 			sendLogError(error, 'persistDeviceAndSession')

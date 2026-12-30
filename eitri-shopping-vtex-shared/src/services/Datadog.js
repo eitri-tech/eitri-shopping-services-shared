@@ -56,10 +56,21 @@ const getErrorType = error => {
 
 let _cachedDeviceAndSession = null
 
+export const getNativeAppStateId = async method => {
+	try {
+		const modules = await Eitri.modules()
+		const id = await modules?.appState?.[method]?.()
+		return typeof id === 'string' && id ? id : null
+	} catch (e) {
+		return null
+	}
+}
+
 const getDeviceAndSession = async () => {
 	if (_cachedDeviceAndSession) return _cachedDeviceAndSession
-	const deviceId = await StorageService.getStorageItem('device_id')
-	const sessionId = await StorageService.getStorageItem('session_id')
+	const deviceId =
+		(await getNativeAppStateId('getInstallationId')) || (await StorageService.getStorageItem('device_id'))
+	const sessionId = (await getNativeAppStateId('getSessionId')) || (await StorageService.getStorageItem('session_id'))
 	const result = { deviceId, sessionId }
 	if (deviceId && sessionId) {
 		_cachedDeviceAndSession = result
@@ -67,9 +78,28 @@ const getDeviceAndSession = async () => {
 	return result
 }
 
-export const sendDatadogWarningLog = async (data = {}, method) => {
+let _cachedNativeVersions = null
+
+const getNativeVersions = async () => {
+	if (_cachedNativeVersions) return _cachedNativeVersions
 	try {
-		const { deviceId, sessionId } = await getDeviceAndSession()
+		const configs = await Eitri.getConfigs()
+		_cachedNativeVersions = {
+			eitriVersion: configs?.applicationData?.eitriVersion,
+			appVersion: configs?.applicationData?.version
+		}
+		return _cachedNativeVersions
+	} catch (e) {
+		return {}
+	}
+}
+
+export const sendDatadogWarningLog =async (data = {}, method) => {
+	try {
+		const [{ deviceId, sessionId }, nativeVersions] = await Promise.all([
+			getDeviceAndSession(),
+			getNativeVersions()
+		])
 
 		const payload = {
 			origin: 'APP-SHOPPING-WARNING',
@@ -81,6 +111,7 @@ export const sendDatadogWarningLog = async (data = {}, method) => {
                 version: window.__eitriAppConf?.version,
 				deviceId,
 				sessionId,
+				...nativeVersions,
 				method: method || '',
 				...data
 			}
@@ -103,7 +134,10 @@ export const sendDatadogWarningLog = async (data = {}, method) => {
 
 export const sendDatadogInfoLog = async (data = {}, method) => {
 	try {
-		const { deviceId, sessionId } = await getDeviceAndSession()
+		const [{ deviceId, sessionId }, nativeVersions] = await Promise.all([
+			getDeviceAndSession(),
+			getNativeVersions()
+		])
 
 		const payload = {
 			origin: 'APP-SHOPPING-INFO',
@@ -115,6 +149,7 @@ export const sendDatadogInfoLog = async (data = {}, method) => {
                 version: window.__eitriAppConf?.version,
 				deviceId,
 				sessionId,
+				...nativeVersions,
 				method: method || '',
 				...data
 			}
@@ -137,9 +172,10 @@ export const sendDatadogInfoLog = async (data = {}, method) => {
 
 export const sendLogOrderAccepted = async cart => {
 	try {
-		const [device, { deviceId, sessionId }] = await Promise.all([
+		const [device, { deviceId, sessionId }, nativeVersions] = await Promise.all([
 			Eitri.device.getInfos(),
-			getDeviceAndSession()
+			getDeviceAndSession(),
+			getNativeVersions()
 		])
 
 		const payload = {
@@ -152,6 +188,7 @@ export const sendLogOrderAccepted = async cart => {
 				version: window.__eitriAppConf?.version,
 				deviceId,
 				sessionId,
+				...nativeVersions,
 				cartId: cart?.orderFormId,
 				value: (cart.value / 100).toFixed(2),
 				platform: device?.platform,
@@ -197,9 +234,10 @@ export const sendLogOrderAccepted = async cart => {
 
 export const sendLogError = async (error, method, data = {}, _cart) => {
 	try {
-		const [device, { deviceId, sessionId }] = await Promise.all([
+		const [device, { deviceId, sessionId }, nativeVersions] = await Promise.all([
 			Eitri.device.getInfos(),
-			getDeviceAndSession()
+			getDeviceAndSession(),
+			getNativeVersions()
 		])
 
 		const cart = _cart || VtexCartService._CACHED_CART
@@ -214,6 +252,7 @@ export const sendLogError = async (error, method, data = {}, _cart) => {
                 version: window.__eitriAppConf?.version,
 				deviceId,
 				sessionId,
+				...nativeVersions,
                 device,
 				method: method || '',
 				email: cart?.clientProfileData?.email,
@@ -250,9 +289,10 @@ export const sendLogError = async (error, method, data = {}, _cart) => {
 
 export const sendOrderNotComplete = async (error, method, data = {}, _cart) => {
 	try {
-		const [device, { deviceId, sessionId }] = await Promise.all([
+		const [device, { deviceId, sessionId }, nativeVersions] = await Promise.all([
 			Eitri.device.getInfos(),
-			getDeviceAndSession()
+			getDeviceAndSession(),
+			getNativeVersions()
 		])
 
 		const cart = _cart || VtexCartService._CACHED_CART
@@ -267,6 +307,7 @@ export const sendOrderNotComplete = async (error, method, data = {}, _cart) => {
 				version: window.__eitriAppConf?.version,
 				deviceId,
 				sessionId,
+				...nativeVersions,
 				device,
 				method: method || '',
 				email: cart?.clientProfileData?.email,
