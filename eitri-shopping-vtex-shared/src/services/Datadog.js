@@ -56,10 +56,21 @@ const getErrorType = error => {
 
 let _cachedDeviceAndSession = null
 
+export const getNativeAppStateId = async method => {
+	try {
+		const modules = await Eitri.modules()
+		const id = await modules?.appState?.[method]?.()
+		return typeof id === 'string' && id ? id : null
+	} catch (e) {
+		return null
+	}
+}
+
 const getDeviceAndSession = async () => {
 	if (_cachedDeviceAndSession) return _cachedDeviceAndSession
-	const deviceId = await StorageService.getStorageItem('device_id')
-	const sessionId = await StorageService.getStorageItem('session_id')
+	const deviceId =
+		(await getNativeAppStateId('getInstallationId')) || (await StorageService.getStorageItem('device_id'))
+	const sessionId = (await getNativeAppStateId('getSessionId')) || (await StorageService.getStorageItem('session_id'))
 	const result = { deviceId, sessionId }
 	if (deviceId && sessionId) {
 		_cachedDeviceAndSession = result
