@@ -7,6 +7,25 @@ import { sendLogError } from '@/services/Datadog'
 
 let loaded = false
 
+const generateUUID = () => {
+	if (typeof crypto.randomUUID === 'function') return crypto.randomUUID()
+	const bytes = crypto.getRandomValues(new Uint8Array(16))
+	bytes[6] = (bytes[6] & 0x0f) | 0x40
+	bytes[8] = (bytes[8] & 0x3f) | 0x80
+	const hex = Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('')
+	return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`
+}
+
+const getNativeAppStateId = async method => {
+	try {
+		const modules = await Eitri.modules()
+		const id = await modules?.appState?.[method]?.()
+		return typeof id === 'string' && id ? id : null
+	} catch (e) {
+		return null
+	}
+}
+
 export default class App {
 	static configs = {
 		verbose: false,
@@ -109,13 +128,13 @@ export default class App {
 			const startParams = await Eitri.getInitializationInfos().catch(() => null)
 			if (String(startParams?.tabIndex) !== '0') return
 
-			let deviceId = await StorageService.getStorageItem('device_id')
-			if (!deviceId) {
-				deviceId = crypto.randomUUID()
-				await StorageService.setStorageItem('device_id', deviceId)
-			}
+			const deviceId =
+				(await getNativeAppStateId('getInstallationId')) ||
+				(await StorageService.getStorageItem('device_id')) ||
+				generateUUID()
+			await StorageService.setStorageItem('device_id', deviceId)
 
-			const sessionId = crypto.randomUUID()
+			const sessionId = (await getNativeAppStateId('getSessionId')) || generateUUID()
 			await StorageService.setStorageItem('session_id', sessionId)
 
 			console.log('[SHARED] Device/Session persisted', { deviceId, sessionId })

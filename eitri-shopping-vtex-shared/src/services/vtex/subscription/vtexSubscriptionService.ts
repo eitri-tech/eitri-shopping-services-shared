@@ -177,6 +177,9 @@ export default class VtexSubscriptionService {
 	}
 
 	static compact(obj: Record<string, any>): Record<string, any> {
-		return Object.fromEntries(Object.entries(obj).filter(([, value]) => value != null && value !== ''))
+		return Object.entries(obj).reduce((acc: Record<string, any>, [key, value]) => {
+			if (value != null && value !== '') acc[key] = value
+			return acc
+		}, {})
 	}
 }

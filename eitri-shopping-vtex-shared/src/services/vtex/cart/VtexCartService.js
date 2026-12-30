@@ -27,12 +27,10 @@ export default class VtexCartService {
 			const utmParams = rest || {}
 
 			const camelCaseKeys = data =>
-				Object.fromEntries(
-					Object.entries(data).map(([key, value]) => [
-						key.replace(/_([a-z])/g, (_, c) => c.toUpperCase()),
-						value
-					])
-				)
+				Object.entries(data).reduce((acc, [key, value]) => {
+					acc[key.replace(/_([a-z])/g, (_, c) => c.toUpperCase())] = value
+					return acc
+				}, {})
 
 			currentMarketingTags.some(tag => tag === marketingTag) || currentMarketingTags.push(marketingTag)
 			const preparedSegments = segments ? camelCaseKeys(segments) : {}
